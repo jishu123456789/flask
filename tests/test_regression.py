@@ -5,7 +5,7 @@ def test_aborting(app):
     class Foo(Exception):
         whatever = 42
 
-    @app.errorhandler(Foo)
+    @app.error_handler(Foo)
     def handle_foo(e):
         return str(e.whatever)
 

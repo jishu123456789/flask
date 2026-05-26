@@ -656,13 +656,13 @@ class Blueprint(Scaffold):
     def app_errorhandler(
         self, code: type[Exception] | int
     ) -> t.Callable[[T_error_handler], T_error_handler]:
-        """Like :meth:`errorhandler`, but for every request, not only those handled by
-        the blueprint. Equivalent to :meth:`.Flask.errorhandler`.
+        """Like :meth:`error_handler`, but for every request, not only those handled by
+        the blueprint. Equivalent to :meth:`.Flask.error_handler`.
         """
 
         def decorator(f: T_error_handler) -> T_error_handler:
             def from_blueprint(state: BlueprintSetupState) -> None:
-                state.app.errorhandler(code)(f)
+                state.app.error_handler(code)(f)
 
             self.record_once(from_blueprint)
             return f

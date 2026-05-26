@@ -886,15 +886,15 @@ def test_before_after_request_order(app, client):
 def test_error_handling(app, client):
     app.testing = False
 
-    @app.errorhandler(404)
+    @app.error_handler(404)
     def not_found(e):
         return "not found", 404
 
-    @app.errorhandler(500)
+    @app.error_handler(500)
     def internal_server_error(e):
         return "internal server error", 500
 
-    @app.errorhandler(Forbidden)
+    @app.error_handler(Forbidden)
     def forbidden(e):
         return "forbidden", 403
 
@@ -924,7 +924,7 @@ def test_error_handling(app, client):
 def test_error_handling_processing(app, client):
     app.testing = False
 
-    @app.errorhandler(500)
+    @app.error_handler(500)
     def internal_server_error(e):
         return "internal server error", 500
 
@@ -971,7 +971,7 @@ def test_user_error_handling(app, client):
     class MyException(Exception):
         pass
 
-    @app.errorhandler(MyException)
+    @app.error_handler(MyException)
     def handle_my_exception(e):
         assert isinstance(e, MyException)
         return "42"
@@ -987,12 +987,12 @@ def test_http_error_subclass_handling(app, client):
     class ForbiddenSubclass(Forbidden):
         pass
 
-    @app.errorhandler(ForbiddenSubclass)
+    @app.error_handler(ForbiddenSubclass)
     def handle_forbidden_subclass(e):
         assert isinstance(e, ForbiddenSubclass)
         return "banana"
 
-    @app.errorhandler(403)
+    @app.error_handler(403)
     def handle_403(e):
         assert not isinstance(e, ForbiddenSubclass)
         assert isinstance(e, Forbidden)
@@ -1025,11 +1025,11 @@ def test_errorhandler_precedence(app, client):
     class E3(E1, E2):
         pass
 
-    @app.errorhandler(E2)
+    @app.error_handler(E2)
     def handle_e2(e):
         return "E2"
 
-    @app.errorhandler(Exception)
+    @app.error_handler(Exception)
     def handle_exception(e):
         return "Exception"
 

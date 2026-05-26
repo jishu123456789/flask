@@ -11,7 +11,7 @@ def test_error_handler_no_match(app, client):
     class CustomException(Exception):
         pass
 
-    @app.errorhandler(CustomException)
+    @app.error_handler(CustomException)
     def custom_exception_handler(e):
         assert isinstance(e, CustomException)
         return "custom"
@@ -26,7 +26,7 @@ def test_error_handler_no_match(app, client):
 
     assert "'list' is not a subclass of Exception." in str(exc_info.value)
 
-    @app.errorhandler(500)
+    @app.error_handler(500)
     def handle_500(e):
         assert isinstance(e, InternalServerError)
 
@@ -68,12 +68,12 @@ def test_error_handler_subclass(app):
     class ChildExceptionRegistered(ParentException):
         pass
 
-    @app.errorhandler(ParentException)
+    @app.error_handler(ParentException)
     def parent_exception_handler(e):
         assert isinstance(e, ParentException)
         return "parent"
 
-    @app.errorhandler(ChildExceptionRegistered)
+    @app.error_handler(ChildExceptionRegistered)
     def child_exception_handler(e):
         assert isinstance(e, ChildExceptionRegistered)
         return "child-registered"
@@ -104,12 +104,12 @@ def test_error_handler_http_subclass(app):
     class ForbiddenSubclassUnregistered(Forbidden):
         pass
 
-    @app.errorhandler(403)
+    @app.error_handler(403)
     def code_exception_handler(e):
         assert isinstance(e, Forbidden)
         return "forbidden"
 
-    @app.errorhandler(ForbiddenSubclassRegistered)
+    @app.error_handler(ForbiddenSubclassRegistered)
     def subclass_exception_handler(e):
         assert isinstance(e, ForbiddenSubclassRegistered)
         return "forbidden-registered"
@@ -136,7 +136,7 @@ def test_error_handler_http_subclass(app):
 def test_error_handler_blueprint(app):
     bp = flask.Blueprint("bp", __name__)
 
-    @bp.errorhandler(500)
+    @bp.error_handler(500)
     def bp_exception_handler(e):
         return "bp-error"
 
@@ -144,7 +144,7 @@ def test_error_handler_blueprint(app):
     def bp_test():
         raise InternalServerError()
 
-    @app.errorhandler(500)
+    @app.error_handler(500)
     def app_exception_handler(e):
         return "app-error"
 
@@ -163,13 +163,13 @@ def test_error_handler_blueprint(app):
 def test_default_error_handler():
     bp = flask.Blueprint("bp", __name__)
 
-    @bp.errorhandler(HTTPException)
+    @bp.error_handler(HTTPException)
     def bp_exception_handler(e):
         assert isinstance(e, HTTPException)
         assert isinstance(e, NotFound)
         return "bp-default"
 
-    @bp.errorhandler(Forbidden)
+    @bp.error_handler(Forbidden)
     def bp_forbidden_handler(e):
         assert isinstance(e, Forbidden)
         return "bp-forbidden"
@@ -184,13 +184,13 @@ def test_default_error_handler():
 
     app = flask.Flask(__name__)
 
-    @app.errorhandler(HTTPException)
+    @app.error_handler(HTTPException)
     def catchall_exception_handler(e):
         assert isinstance(e, HTTPException)
         assert isinstance(e, NotFound)
         return "default"
 
-    @app.errorhandler(Forbidden)
+    @app.error_handler(Forbidden)
     def catchall_forbidden_handler(e):
         assert isinstance(e, Forbidden)
         return "forbidden"
@@ -256,7 +256,7 @@ class TestGenericHandlers:
         ``InternalServerError``, which might wrap another error.
         """
 
-        @app.errorhandler(to_handle)
+        @app.error_handler(to_handle)
         def handle_500(e):
             assert isinstance(e, InternalServerError)
             return self.report_error(e)
@@ -271,7 +271,7 @@ class TestGenericHandlers:
         subclasses. It will receive ``404`` routing exceptions.
         """
 
-        @app.errorhandler(HTTPException)
+        @app.error_handler(HTTPException)
         def handle_http(e):
             assert isinstance(e, HTTPException)
             return str(e.code)
@@ -285,7 +285,7 @@ class TestGenericHandlers:
         including ``HTTPExceptions``.
         """
 
-        @app.errorhandler(Exception)
+        @app.error_handler(Exception)
         def handle_exception(e):
             return self.report_error(e)
 
