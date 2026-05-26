@@ -14,7 +14,7 @@ def test_max_content_length(app: Flask, client: FlaskClient) -> None:
         request.form["myfile"]
         AssertionError()
 
-    @app.errorhandler(413)
+    @app.error_handler(413)
     def catcher(error):
         return "42"
 

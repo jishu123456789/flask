@@ -840,7 +840,7 @@ class App(Scaffold):
 
         When a teardown function was called because of an unhandled
         exception it will be passed an error object. If an
-        :meth:`errorhandler` is registered, it will handle the exception
+        :meth:`error_handler` is registered, it will handle the exception
         and the teardown will not receive it.
 
         Teardown functions must avoid raising exceptions. If they
