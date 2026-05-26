@@ -10,7 +10,7 @@ def test_blueprint_specific_error_handling(app, client):
     backend = flask.Blueprint("backend", __name__)
     sideend = flask.Blueprint("sideend", __name__)
 
-    @frontend.errorhandler(403)
+    @frontend.error_handler(403)
     def frontend_forbidden(e):
         return "frontend says no", 403
 
@@ -18,7 +18,7 @@ def test_blueprint_specific_error_handling(app, client):
     def frontend_no():
         flask.abort(403)
 
-    @backend.errorhandler(403)
+    @backend.error_handler(403)
     def backend_forbidden(e):
         return "backend says no", 403
 
@@ -52,7 +52,7 @@ def test_blueprint_specific_user_error_handling(app, client):
 
     blue = flask.Blueprint("blue", __name__)
 
-    @blue.errorhandler(MyDecoratorException)
+    @blue.error_handler(MyDecoratorException)
     def my_decorator_exception_handler(e):
         assert isinstance(e, MyDecoratorException)
         return "boom"
@@ -80,7 +80,7 @@ def test_blueprint_specific_user_error_handling(app, client):
 def test_blueprint_app_error_handling(app, client):
     errors = flask.Blueprint("errors", __name__)
 
-    @errors.app_errorhandler(403)
+    @errors.app_error_handler(403)
     def forbidden_handler(e):
         return "you shall not pass", 403
 
@@ -867,7 +867,7 @@ def test_nested_blueprint(app, client):
     child = flask.Blueprint("child", __name__)
     grandchild = flask.Blueprint("grandchild", __name__)
 
-    @parent.errorhandler(403)
+    @parent.error_handler(403)
     def forbidden(e):
         return "Parent no", 403
 
@@ -887,7 +887,7 @@ def test_nested_blueprint(app, client):
     def child_no():
         flask.abort(403)
 
-    @grandchild.errorhandler(403)
+    @grandchild.error_handler(403)
     def grandchild_forbidden(e):
         return "Grandchild no", 403
 
@@ -1098,7 +1098,7 @@ def test_blueprint_renaming(app, client) -> None:
     def error():
         flask.abort(403)
 
-    @bp.errorhandler(403)
+    @bp.error_handler(403)
     def forbidden(_: Exception):
         return "Error", 403
 

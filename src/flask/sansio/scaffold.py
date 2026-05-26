@@ -595,7 +595,7 @@ class Scaffold:
         return f
 
     @setupmethod
-    def errorhandler(
+    def error_handler(
         self, code_or_exception: type[Exception] | int
     ) -> t.Callable[[T_error_handler], T_error_handler]:
         """Register a function to handle errors by code or exception class.
@@ -603,20 +603,20 @@ class Scaffold:
         A decorator that is used to register a function given an
         error code.  Example::
 
-            @app.errorhandler(404)
+            @app.error_handler(404)
             def page_not_found(error):
                 return 'This page does not exist', 404
 
         You can also register handlers for arbitrary exceptions::
 
-            @app.errorhandler(DatabaseError)
+            @app.error_handler(DatabaseError)
             def special_exception_handler(error):
                 return 'Database connection failed', 500
 
         This is available on both app and blueprint objects. When used on an app, this
         can handle errors from every request. When used on a blueprint, this can handle
         errors from requests that the blueprint handles. To register with a blueprint
-        and affect every request, use :meth:`.Blueprint.app_errorhandler`.
+        and affect every request, use :meth:`.Blueprint.app_error_handler`.
 
         .. versionadded:: 0.7
             Use :meth:`register_error_handler` instead of modifying

@@ -47,7 +47,7 @@ def _async_app():
         await asyncio.sleep(0)
         return request.method
 
-    @app.errorhandler(AppError)
+    @app.error_handler(AppError)
     async def handle(_):
         return "", 412
 
@@ -62,7 +62,7 @@ def _async_app():
         await asyncio.sleep(0)
         return request.method
 
-    @blueprint.errorhandler(BlueprintError)
+    @blueprint.error_handler(BlueprintError)
     async def bp_handle(_):
         return "", 412
 

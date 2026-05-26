@@ -1015,7 +1015,7 @@ def test_http_error_subclass_handling(app, client):
     assert client.get("/3").data == b"apple"
 
 
-def test_errorhandler_precedence(app, client):
+def test_error_handler_precedence(app, client):
     class E1(Exception):
         pass
 

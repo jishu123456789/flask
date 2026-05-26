@@ -102,7 +102,7 @@ def test_app_tearing_down_with_handled_exception_by_app_handler(app, client):
     def index():
         raise Exception("dummy")
 
-    @app.errorhandler(Exception)
+    @app.error_handler(Exception)
     def handler(f):
         return flask.jsonify(str(f))
 
