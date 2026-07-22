@@ -22,6 +22,7 @@ from .globals import session
 from .signals import message_flashed
 
 if t.TYPE_CHECKING:  # pragma: no cover
+    from .wrappers import Request
     from .wrappers import Response
 
 
@@ -46,6 +47,19 @@ def get_load_dotenv(default: bool = True) -> bool:
         return default
 
     return val.lower() in ("0", "false", "no")
+
+
+def is_json_request(request: Request) -> bool:
+    """Return ``True`` if the incoming *request* has a JSON content type.
+
+    Checks whether the MIME type is ``application/json`` or matches
+    ``application/*+json``.
+
+    :param request: The request object to inspect.
+
+    .. versionadded:: 3.2
+    """
+    return request.is_json
 
 
 @t.overload
