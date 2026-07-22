@@ -375,3 +375,104 @@ def test_open_resource_with_encoding(tmp_path, encoding):
 
     with app.open_resource("test", mode="rt", encoding=encoding) as f:
         assert f.read() == "test"
+
+
+class TestIsJsonRequest:
+    def test_json_content_type_returns_true(self, app):
+        with app.test_request_context("/", content_type="application/json"):
+            from flask import request
+            from flask.helpers import is_json_request
+
+            assert is_json_request(request) is True
+
+    def test_non_json_content_type_returns_false(self, app):
+        with app.test_request_context("/", content_type="text/html"):
+            from flask import request
+            from flask.helpers import is_json_request
+
+            assert is_json_request(request) is False
+
+    def test_vendor_json_content_type_returns_true(self, app):
+        """application/vnd.api+json is a vendor JSON type and should be True."""
+        with app.test_request_context("/", content_type="application/vnd.api+json"):
+            from flask import request
+            from flask.helpers import is_json_request
+
+            assert is_json_request(request) is True
+
+    def test_text_plain_returns_false(self, app):
+        with app.test_request_context("/", content_type="text/plain"):
+            from flask import request
+            from flask.helpers import is_json_request
+
+            assert is_json_request(request) is False
+
+    def test_form_encoded_returns_false(self, app):
+        with app.test_request_context(
+            "/", content_type="application/x-www-form-urlencoded"
+        ):
+            from flask import request
+            from flask.helpers import is_json_request
+
+            assert is_json_request(request) is False
+
+    def test_no_content_type_returns_false(self, app):
+        with app.test_request_context("/"):
+            from flask import request
+            from flask.helpers import is_json_request
+
+            assert is_json_request(request) is False
+
+    def test_json_with_charset_returns_true(self, app):
+        """Content-Type with charset parameter should still be detected as JSON."""
+        with app.test_request_context(
+            "/", content_type="application/json; charset=utf-8"
+        ):
+            from flask import request
+            from flask.helpers import is_json_request
+
+            assert is_json_request(request) is True
+
+    def test_exported_from_flask_package(self, app):
+        """is_json_request must be importable from the top-level flask package."""
+        import flask as _flask
+
+        assert hasattr(_flask, "is_json_request")
+        with app.test_request_context("/", content_type="application/json"):
+            from flask import request
+
+            assert _flask.is_json_request(request) is True
+
+    def test_via_test_client_json_post(self, app):
+        """Integration: real test-client POST with JSON body has is_json_request True."""
+        from flask.helpers import is_json_request
+
+        captured = {}
+
+        @app.route("/check", methods=["POST"])
+        def check():
+            from flask import request as req
+
+            captured["result"] = is_json_request(req)
+            return "ok"
+
+        client = app.test_client()
+        client.post("/check", json={"key": "value"})
+        assert captured.get("result") is True
+
+    def test_via_test_client_form_post(self, app):
+        """Integration: real test-client form POST has is_json_request False."""
+        from flask.helpers import is_json_request
+
+        captured = {}
+
+        @app.route("/check2", methods=["POST"])
+        def check2():
+            from flask import request as req
+
+            captured["result"] = is_json_request(req)
+            return "ok"
+
+        client = app.test_client()
+        client.post("/check2", data={"key": "value"})
+        assert captured.get("result") is False
