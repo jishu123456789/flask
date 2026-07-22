@@ -8,6 +8,7 @@ import os
 import platform
 import re
 import sys
+import ssl
 import traceback
 import typing as t
 from functools import update_wrapper

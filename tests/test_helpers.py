@@ -375,3 +375,110 @@ def test_open_resource_with_encoding(tmp_path, encoding):
 
     with app.open_resource("test", mode="rt", encoding=encoding) as f:
         assert f.read() == "test"
+
+
+class TestIsJsonRequest:
+    """Tests for flask.is_json_request()."""
+
+    def test_returns_true_for_application_json(self):
+        """Exact match on application/json returns True."""
+        r = flask.Request.from_values(content_type="application/json")
+        assert flask.is_json_request(r) is True
+
+    def test_returns_true_with_charset_parameter(self):
+        """Content-Type parameters are stripped by .mimetype; still True."""
+        r = flask.Request.from_values(content_type="application/json; charset=utf-8")
+        assert flask.is_json_request(r) is True
+
+    def test_returns_false_for_text_plain(self):
+        r = flask.Request.from_values(content_type="text/plain")
+        assert flask.is_json_request(r) is False
+
+    def test_returns_false_for_form_urlencoded(self):
+        r = flask.Request.from_values(
+            content_type="application/x-www-form-urlencoded"
+        )
+        assert flask.is_json_request(r) is False
+
+    def test_returns_false_for_text_html(self):
+        r = flask.Request.from_values(content_type="text/html")
+        assert flask.is_json_request(r) is False
+
+    def test_returns_false_for_multipart(self):
+        r = flask.Request.from_values(content_type="multipart/form-data")
+        assert flask.is_json_request(r) is False
+
+    def test_returns_false_when_no_content_type(self):
+        """No Content-Type header → mimetype is empty string → False."""
+        r = flask.Request.from_values()
+        assert flask.is_json_request(r) is False
+
+    def test_returns_false_for_json_subtype(self):
+        """application/vnd.api+json is not application/json exactly."""
+        r = flask.Request.from_values(content_type="application/vnd.api+json")
+        assert flask.is_json_request(r) is False
+
+    def test_returns_false_for_octet_stream(self):
+        r = flask.Request.from_values(content_type="application/octet-stream")
+        assert flask.is_json_request(r) is False
+
+    def test_accessible_as_flask_top_level(self):
+        """is_json_request is re-exported from the flask package."""
+        assert hasattr(flask, "is_json_request")
+        assert callable(flask.is_json_request)
+
+    def test_integration_returns_yes_for_json_content_type(self, app, client):
+        """Integration: helper detects JSON content type inside a real request."""
+
+        @app.post("/check")
+        def check():
+            return "yes" if flask.is_json_request(flask.request) else "no"
+
+        rv = client.post("/check", content_type="application/json")
+        assert rv.data == b"yes"
+
+    def test_integration_returns_no_for_non_json_content_type(self, app, client):
+        """Integration: helper returns False for non-JSON inside a real request."""
+
+        @app.post("/check2")
+        def check2():
+            return "yes" if flask.is_json_request(flask.request) else "no"
+
+        rv = client.post("/check2", content_type="text/plain")
+        assert rv.data == b"no"
+
+    def test_integration_no_content_type_returns_no(self, app, client):
+        """Integration: omitting Content-Type header → False."""
+
+        @app.get("/check3")
+        def check3():
+            return "yes" if flask.is_json_request(flask.request) else "no"
+
+        rv = client.get("/check3")
+        assert rv.data == b"no"
+
+    def test_integration_json_with_charset_returns_yes(self, app, client):
+        """Integration: application/json; charset=utf-8 → True."""
+
+        @app.post("/check4")
+        def check4():
+            return "yes" if flask.is_json_request(flask.request) else "no"
+
+        rv = client.post(
+            "/check4", content_type="application/json; charset=utf-8"
+        )
+        assert rv.data == b"yes"
+
+    @pytest.mark.parametrize(
+        "content_type",
+        [
+            "text/plain",
+            "text/html",
+            "application/x-www-form-urlencoded",
+            "application/xml",
+            "application/octet-stream",
+        ],
+    )
+    def test_parametrized_false_cases(self, content_type):
+        r = flask.Request.from_values(content_type=content_type)
+        assert flask.is_json_request(r) is False
